@@ -2,7 +2,9 @@
 
 [Try the interactive demo](https://home-journal-radar.shrewd-mouse-3698.chatgpt.site/)
 
-Home Journal is a bilingual, browser-based tool for comparing apartments after inspections. It puts personal priorities alongside purchase price, recurring costs and simple market indicators. All four example homes, prices, ratings and notes are fictional.
+I designed Home Journal around a question I had while looking for a home to live in. **Which apartment best fits my daily routine and budget?** The six radar axes reflect my priorities as an owner-occupier. You choose the scores for your own needs. The dimensions and equal weights are fixed.
+
+The app runs in English or Simplified Chinese. All four example homes and their figures are fictional. **You supply the property data.** The app calculates the figures locally without AI, web searches or market data feeds.
 
 **Try this first.** Willow Arcade and Fern Terrace both score 8.0. Open **Rankings** to see why Willow comes first. Edit its annual cost from $6,450 to $10,450 and save. Fern now comes first because Willow's 20-year total has risen to $695,000. The ratings stay unchanged.
 
@@ -16,7 +18,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Visit [localhost:8000](http://localhost:8000/) in a modern browser. The app uses plain HTML, CSS, JavaScript and SVG. No build step, API keys, account or package installation is required. The initial language is English. Choose 中文 to switch to Simplified Chinese.
 
-## Scoring and visualisation
+## Scoring a home for everyday living
 
 Rate each dimension from 0 to 10 in whole points. Higher is always better. The editor previews the six scores on a radar chart as you move the sliders.
 
@@ -35,18 +37,29 @@ Use **Radar charts** to compare strengths and weaknesses, read inspection notes,
 
 ## Cost and comparison model
 
-Money is in Australian dollars. Enter recurring costs such as OC fees, council rates and fixed water charges as a single annual amount.
+### Affordability over 20 years
 
-| Metric | Formula | Willow Arcade |
-| --- | --- | --- |
-| 20-year total | Price + 20 × annual holding cost | $486,000 + 20 × $6,450 = $615,000 |
-| Price per m² | Price ÷ area in m² | $5,786 |
-| Ten-year price retention | Current price ÷ price ten years ago × 100 | 112.5% |
-| Gross rental yield | Weekly rent × 52 ÷ current price × 100 | 5.78% |
+Enter a purchase price and a single annual holding cost in AUD. Include recurring expenses such as owners corporation fees, council rates and fixed water charges.
 
-Use a consistent floor-area convention across homes. A blank annual cost leaves the total unknown. Zero annual cost is treated as an explicit input. The table omits ratios when a required denominator is missing or zero.
+**20-year total = purchase price + 20 × annual holding cost**
 
-## Limitations
+For Willow Arcade the estimate is $486,000 + 20 × $6,450 = **$615,000**. A blank annual cost leaves the total unknown. Entering zero explicitly assumes no recurring costs. Use the estimate to decide how to rate affordability on the **Total cost** slider.
+
+### Optional figures in Rankings
+
+These figures appear alongside the scores for context. **They have no effect on the radar chart, average score or tie-breaks.** You can leave the extra fields blank and still compare homes.
+
+| Indicator | What you enter in addition to Price (AUD) | Local calculation | Willow Arcade example |
+| --- | --- | --- | --- |
+| Price per m² | Area (m²), measured consistently across homes | Price ÷ area | $486,000 ÷ 84 = $5,786/m² |
+| Ten-year price retention | **Price 10 years ago (AUD)** for the same property, from your own research | Current price ÷ historical price × 100 | $486,000 ÷ $432,000 × 100 = 112.5% |
+| Gross rental yield | **Weekly rent (AUD)**, either actual rent or your estimate | Weekly rent × 52 ÷ current price × 100 | $540 × 52 ÷ $486,000 × 100 = 5.78% |
+
+The editor stores the historical price as `pastPrice` and weekly rent as `rent`. If either input is missing or zero, its indicator displays **—**. The app cannot verify the reference date. If you only have a sale from a different year, leave the ten-year field blank. An asking price or expected rent makes the result a scenario estimate.
+
+## Limitations for investment decisions
+
+**The ranking measures personal suitability for living in a home.** A highly rated apartment may have a low rental yield. Investors would need a separate analysis of net cash flow, vacancy, financing, taxes, resale risk and other costs.
 
 - Equal weighting lets a strong feature offset a poor one. Screen out deal-breakers before comparing scores. The radar polygon's area has no role in the ranking.
 - The 20-year calculation holds annual costs constant. It excludes financing, inflation, discounting, transaction costs, special levies, future repairs and resale proceeds unless you account for them separately.
