@@ -45,6 +45,8 @@ Enter a purchase price and a single annual holding cost in AUD. Include recurrin
 
 For Willow Arcade the estimate is $486,000 + 20 × $6,450 = **$615,000**. A blank annual cost leaves the total unknown. Entering zero explicitly assumes no recurring costs. Use the estimate to decide how to rate affordability on the **Total cost** slider.
 
+**How much is an extra feature worth to you?** The 20-year total is a calculation, while the **Total cost** score reflects your judgement. At the same price and annual cost, you might give a higher score to a home with a parking space if it saves you the cost of renting one. If two homes already meet your layout needs, you can also factor in what you would pay for extra usable floor space. Count that benefit once to avoid rewarding the same feature under both Layout and Total cost. These judgements change only the rating you enter, leaving the dollar estimate unchanged.
+
 ### Optional figures in Rankings
 
 These figures appear alongside the scores for context. **They have no effect on the radar chart, average score or tie-breaks.** You can leave the extra fields blank and still compare homes.

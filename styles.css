@@ -507,7 +507,7 @@ h1 {
 .required {
   color: var(--rust);
 }
-input:not([type="range"]):not([type="file"]),
+input:not([type="range"]):not([type="file"]):not([type="checkbox"]),
 textarea {
   display: block;
   width: 100%;
@@ -1076,12 +1076,18 @@ dialog .actions {
   flex-wrap: wrap;
 }
 .check {
+  display: inline-flex;
+  width: fit-content;
+  flex-wrap: nowrap;
+  gap: 6px;
   cursor: pointer;
   font-size: 14px;
   min-height: 40px;
   white-space: nowrap;
 }
 .check input {
+  flex: 0 0 18px;
+  cursor: pointer;
   accent-color: var(--green);
   width: 18px;
   height: 18px;

@@ -62,13 +62,7 @@
               <p>六项等权评分 · 同分时优先列出 20 年总成本较低的房源。</p>
             </div>
             <div class="filters">
-              <label class="check"
-                ><input
-                  type="checkbox"
-                  id="showSold"
-                  checked
-                />显示已售房源</label
-              ><select class="sort" id="sort" aria-label="房源排序" hidden>
+              <label class="check"><span>显示已售房源</span><input type="checkbox" id="showSold" checked /></label><select class="sort" id="sort" aria-label="房源排序" hidden>
                 <option value="recent">最近更新优先</option>
                 <option value="score">六项均分从高到低</option>
                 <option value="cost">20 年总体成本从低到高</option>
@@ -226,9 +220,7 @@
                   <label class="field full"
                     >业主委员会备注<input id="oc" maxlength="180"
                   /></label>
-                  <label class="check full"
-                    ><input type="checkbox" id="sold" />已售</label
-                  ><label class="field full"
+                  <label class="check full"><span>已售</span><input type="checkbox" id="sold" /></label><label class="field full"
                     >看房备注<textarea
                       id="notes"
                       name="notes"
