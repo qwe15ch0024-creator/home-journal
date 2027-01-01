@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#22594e" />
+    <title>Home Journal | Compare homes on six dimensions</title>
+    <meta
+      name="description"
+      content="Compare fictional homes using interactive radar charts, personal ratings and a 20-year ownership cost estimate."
+    />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap nav">
+        <button
+          type="button"
+          class="brand"
+          id="home"
+          aria-label="看房手记，返回房源总览"
+        >
+          <span class="brand-mark" data-icon="logo"></span>看房手记
+        </button>
+        <div class="nav-actions">
+          <details class="backup" id="backup">
+            <summary aria-label="数据备份">
+              <span data-icon="archive"></span
+              ><span class="backup-text">数据备份</span
+              ><span class="chevron" data-icon="chevron"></span>
+            </summary>
+            <div class="popover">
+              <button type="button" id="export">
+                <span data-icon="download"></span>导出房源备份</button
+              ><button type="button" id="import">
+                <span data-icon="upload"></span>导入房源备份
+              </button>
+              <p>导入 JSON，合并较新的记录。</p>
+            </div>
+          </details>
+          <button type="button" class="btn primary" id="add">
+            <span data-icon="plus"></span>添加房源
+          </button>
+          <select class="sort" id="language" aria-label="语言 / Language">
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="wrap">
+        <div id="notice" class="notice" role="alert" hidden></div>
+        <section id="overview" aria-labelledby="overview-title">
+          <div class="page-heading">
+            <div>
+              <div class="heading-row">
+                <h1 id="overview-title">房源总览</h1>
+                <span id="count" class="count"></span>
+              </div>
+              <p>六项等权评分 · 同分时优先列出 20 年总成本较低的房源。</p>
+            </div>
+            <div class="filters">
+              <label class="check"
+                ><input
+                  type="checkbox"
+                  id="showSold"
+                  checked
+                />显示已售房源</label
+              ><select class="sort" id="sort" aria-label="房源排序" hidden>
+                <option value="recent">最近更新优先</option>
+                <option value="score">六项均分从高到低</option>
+                <option value="cost">20 年总体成本从低到高</option>
+              </select>
+            </div>
+          </div>
+          <div class="rankTools">
+            <button id="toRank" class="btn primary">评分总表</button
+            ><button id="toCards" class="btn">六维图</button
+            ><button id="tableDownload" class="link">导出总表</button
+            ><span id="disk" role="status">本地版</span>
+          </div>
+          <p hidden id="soldEmpty">
+            已隐藏全部已售房源，勾选上方选项即可查看。
+          </p>
+          <div id="rank" class="rankBox" tabindex="0"></div>
+          <div id="notesRank">
+            ¹ 现价 ÷ 十年前价格。² 周租 × 52 ÷ 现价。业主委员会备注由用户填写。
+          </div>
+          <dialog id="pic">
+            <button class="link" onclick="this.parentElement.close()">
+              关闭图片</button
+            ><img id="big" alt="户型图" />
+          </dialog>
+          <div class="empty" id="empty">
+            <div class="empty-copy">
+              <span class="building-symbol" data-icon="building"></span>
+              <h2>记录第一套房源</h2>
+              <p>
+                填入房源信息，为六个维度打分。保存后，每套公寓的六维图都会出现在这里。
+              </p>
+              <button type="button" id="first" class="btn primary">
+                <span data-icon="plus"></span>添加第一套房源
+              </button>
+            </div>
+            <div class="sample graph-paper">
+              <span class="fig-title">六维图示例</span>
+              <div id="sample" style="width: 100%"></div>
+            </div>
+          </div>
+          <div id="board" class="board"></div>
+        </section>
+        <section id="editor" aria-labelledby="editor-title" hidden>
+          <div class="back-row">
+            <button type="button" id="back" class="link">
+              <span data-icon="back"></span>房源总览
+            </button>
+          </div>
+          <div class="page-heading">
+            <div><h1 id="editor-title">添加房源</h1></div>
+          </div>
+          <form id="form">
+            <div class="editor-grid">
+              <section class="panel">
+                <h2>基本信息</h2>
+                <div class="fields">
+                  <label class="field full"
+                    >房源名称（含房号） <span class="required">*</span
+                    ><input
+                      id="name"
+                      name="name"
+                      maxlength="100"
+                      required
+                      placeholder="例如 云杉庭院"
+                  /></label>
+                  <label class="field full"
+                    >地址<input
+                      id="address"
+                      name="address"
+                      maxlength="240"
+                      placeholder="例如 湖畔区"
+                  /></label>
+                  <label class="field"
+                    >房价（AUD）<input
+                      id="price"
+                      name="price"
+                      type="number"
+                      min="0"
+                      max="999999999999"
+                      step="0.01"
+                      placeholder="例如 482000"
+                  /></label>
+                  <label class="field"
+                    >面积（m²）<input
+                      id="area"
+                      name="area"
+                      type="number"
+                      min="0.01"
+                      max="9999999"
+                      step="0.01"
+                      placeholder="例如 82"
+                  /></label>
+                  <label class="field full"
+                    >年度持有成本（AUD/年）<input
+                      id="annualCost"
+                      name="annualCost"
+                      type="number"
+                      min="0"
+                      max="999999999"
+                      step="0.01"
+                      placeholder="例如 6350"
+                  /></label>
+                  <div class="cost-total full">
+                    <span>20 年总体成本（AUD）</span
+                    ><output id="totalCost" for="price annualCost"
+                      >待填写房价和年度持有成本</output
+                    >
+                  </div>
+                  <div class="room-fields full">
+                    <label class="field"
+                      >卧室<input
+                        id="beds"
+                        name="beds"
+                        type="number"
+                        min="0"
+                        max="99"
+                        step="1"
+                        placeholder="—" /></label
+                    ><label class="field"
+                      >卫浴<input
+                        id="baths"
+                        name="baths"
+                        type="number"
+                        min="0"
+                        max="99"
+                        step="1"
+                        placeholder="—" /></label
+                    ><label class="field"
+                      >车位<input
+                        id="cars"
+                        name="cars"
+                        type="number"
+                        min="0"
+                        max="99"
+                        step="1"
+                        placeholder="—"
+                    /></label>
+                  </div>
+                  <label class="field"
+                    >周租（AUD）<input
+                      id="rent"
+                      type="number"
+                      min="0"
+                      max="999999"
+                      step="0.01"
+                  /></label>
+                  <label class="field"
+                    >十年前价格（AUD）<input
+                      id="pastPrice"
+                      type="number"
+                      min="0"
+                      max="999999999999"
+                      step="0.01"
+                  /></label>
+                  <label class="field full"
+                    >业主委员会备注<input id="oc" maxlength="180"
+                  /></label>
+                  <label class="check full"
+                    ><input type="checkbox" id="sold" />已售</label
+                  ><label class="field full"
+                    >看房备注<textarea
+                      id="notes"
+                      name="notes"
+                      maxlength="3000"
+                      placeholder="记下采光、噪音、物业费，或下次看房时想再确认的细节。"
+                    ></textarea>
+                  </label>
+                </div>
+              </section>
+              <section class="panel">
+                <div class="rating-intro">
+                  <h2>六维评分</h2>
+                  <p>0 分最低 · 10 分最高</p>
+                </div>
+                <div id="sliders" class="sliders"></div>
+                <p class="slider-tip">
+                  总体成本按房价加上 20
+                  年持有成本计算。请结合自己的预算评分，成本越容易负担，分数越高。
+                </p>
+                <div class="preview graph-paper">
+                  <div class="preview-head">
+                    <span class="fig-title">实时六维图</span
+                    ><span class="avg">六项均分 <b id="average"></b></span>
+                  </div>
+                  <div id="preview"></div>
+                </div>
+              </section>
+            </div>
+            <div class="form-actions">
+              <button type="button" id="remove" class="link delete-link" hidden>
+                <span data-icon="trash"></span>删除房源
+              </button>
+              <div class="actions">
+                <button type="button" id="cancel" class="btn">取消</button
+                ><button type="submit" class="btn primary" id="save">
+                  <span data-icon="check"></span>保存房源
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+        <div class="foot">
+          <span data-icon="device"></span
+          ><span>仅保存在浏览器中，请定期备份。</span>
+        </div>
+      </div>
+    </main>
+    <input id="file" type="file" accept=".json,application/json" hidden />
+    <dialog id="confirm">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-body"></p>
+      <div class="actions">
+        <button type="button" class="btn" id="confirm-no"></button
+        ><button type="button" class="btn primary" id="confirm-yes"></button>
+      </div>
+    </dialog>
+    <div class="toast" role="status" id="toast" hidden></div>
+    <script src="sample.js"></script>
+    <script src="translations.js"></script>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
